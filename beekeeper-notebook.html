@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BeeCraft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Georgian:wght@400;500;600;700;800&family=Noto+Serif+Georgian:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-display: 'Noto Serif Georgian', 'Noto Serif', serif;
+    --font-body: 'Noto Sans Georgian', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    --bg-1: #FCF3DE;
+    --bg-2: #F6E4B8;
+    --bg-3: #F0D89A;
+    --glass: rgba(255, 252, 243, 0.62);
+    --glass-strong: rgba(255, 252, 243, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.75);
+    --shadow-color: rgba(139, 90, 20, 0.16);
+    --ink: #3B2A18;
+    --ink-soft: #7A6248;
+    --ink-faint: #A6906F;
+    --accent: #C9821E;
+    --accent-2: #96630F;
+    --accent-soft: rgba(201, 130, 30, 0.14);
+    --accent-glow: rgba(201, 130, 30, 0.35);
+    --good: #4E7A3F;
+    --good-bg: rgba(78, 122, 63, 0.13);
+    --warn: #C1791F;
+    --warn-bg: rgba(193, 121, 31, 0.15);
+    --bad: #A6402F;
+    --bad-bg: rgba(166, 64, 47, 0.13);
+    --overlay-bg: rgba(59, 42, 24, 0.35);
+  }
+
+  [data-theme="dark"] {
+    --bg-1: #1B140C;
+    --bg-2: #241A10;
+    --bg-3: #2C2013;
+    --glass: rgba(43, 32, 20, 0.58);
+    --glass-strong: rgba(50, 38, 24, 0.82);
+    --glass-border: rgba(255, 232, 189, 0.10);
+    --shadow-color: rgba(0, 0, 0, 0.45);
+    --ink: #F2E6CE;
+    --ink-soft: #C9B896;
+    --ink-faint: #8C7A63;
+    --accent: #F0B23E;
+    --accent-2: #FFD37A;
+    --accent-soft: rgba(240, 178, 62, 0.16);
+    --accent-glow: rgba(240, 178, 62, 0.28);
+    --good: #7CB86A;
+    --good-bg: rgba(124, 184, 106, 0.14);
+    --warn: #E8A03C;
+    --warn-bg: rgba(232, 160, 60, 0.15);
+    --bad: #E0755F;
+    --bad-bg: rgba(224, 117, 95, 0.15);
+    --overlay-bg: rgba(10, 7, 4, 0.55);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-body);
+    color: var(--ink);
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 600px 500px at 8% 0%, var(--accent-glow) 0%, transparent 55%),
+      radial-gradient(ellipse 700px 600px at 100% 100%, var(--bg-3) 0%, transparent 60%),
+      linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-1) 100%);
+    background-attachment: fixed;
+    transition: background 0.4s ease;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, .display { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.01em; }
+  .mono { font-family: var(--font-mono); }
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+  ::selection { background: var(--accent-glow); }
+
+  a { color: var(--accent-2); }
+
+  /* ---------- layout shell ---------- */
+  .shell { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+  .sidebar {
+    width: 216px;
+    flex-shrink: 0;
+    padding: 22px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 22px;
+    margin-bottom: 6px;
+  }
+  .brand-hex {
+    width: 40px; height: 40px;
+    clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0% 50%);
+    background: linear-gradient(145deg, var(--accent), var(--accent-2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px var(--shadow-color);
+  }
+  .brand-text { line-height: 1.15; }
+  .brand-text .title { font-family: var(--font-display); font-size: 16.5px; font-weight: 700; color: var(--ink); }
+  .brand-text .sub { font-size: 11px; color: var(--ink-faint); letter-spacing: 0.03em; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 11px 14px;
+    border-radius: 13px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    font-size: 14.5px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--glass); border-color: var(--glass-border); color: var(--ink); }
+  .nav-item.active {
+    background: var(--glass-strong);
+    border-color: var(--glass-border);
+    color: var(--accent-2);
+    box-shadow: 0 4px 14px var(--shadow-color);
+  }
+  .nav-item .ic { font-size: 17px; width: 20px; text-align: center; }
+  .nav-spacer { flex: 1; }
+  .nav-footer { padding: 10px; font-size: 10.5px; color: var(--ink-faint); text-align: center; line-height: 1.5; }
+
+  .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+    padding: 14px 26px;
+    background: var(--glass);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .topbar-title { font-family: var(--font-display); font-size: 19px; font-weight: 700; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+  .icon-btn {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--ink);
+    transition: all 0.15s ease;
+  }
+  .icon-btn:hover { background: var(--glass-strong); box-shadow: 0 4px 12px var(--shadow-color); transform: translateY(-1px); }
+  .lang-btn {
+    padding: 0 13px;
+    border-radius: 11px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    height: 38px;
+    font-size: 12.5px; font-weight: 700; letter-spacing: 0.03em;
+    cursor: pointer; color: var(--ink);
+  }
+  .lang-btn:hover { background: var(--glass-strong); }
+
+  .content { flex: 1; padding: 26px; max-width: 1180px; width: 100%; margin: 0 auto; }
+
+  /* ---------- glass primitives ---------- */
+  .glass-card {
+    background: var(--glass);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    box-shadow: 0 8px 28px var(--shadow-color);
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font-size: 13.5px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #2A1B08; box-shadow: 0 6px 18px var(--shadow-color); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 22px var(--shadow-color); }
+  [data-theme="dark"] .btn-primary { color: #2A1B08; }
+  .btn-ghost { background: var(--glass); border-color: var(--glass-border); color: var(--ink); }
+  .btn-ghost:hover { background: var(--glass-strong); }
+  .btn-danger { background: var(--bad-bg); color: var(--bad); border-color: rgba(166,64,47,0.25); }
+  .btn-danger:hover { background: var(--bad); color: #fff; }
+  .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 10px; }
+  .btn-block { width: 100%; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px; font-weight: 700;
+  }
+  .badge-good { background: var(--good-bg); color: var(--good); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); }
+  .badge-bad { background: var(--bad-bg); color: var(--bad); }
+  .badge-neutral { background: var(--glass); color: var(--ink-faint); border: 1px solid var(--glass-border); }
+
+  /* ---------- dashboard hex stat cluster (signature) ---------- */
+  .stat-hex-row {
+    display: flex; flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    padding: 10px 0 36px;
+  }
+  .stat-hex {
+    width: 188px; height: 172px;
+    clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%);
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 10px 30px var(--shadow-color);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 0 22px;
+    transition: transform 0.2s ease;
+  }
+  .stat-hex:hover { transform: translateY(-3px); }
+  .stat-hex:nth-child(even) { margin-top: 42px; }
+  .stat-hex .num { font-family: var(--font-mono); font-size: 27px; font-weight: 700; color: var(--accent-2); line-height: 1; }
+  .stat-hex .lbl { font-size: 11.5px; color: var(--ink-soft); font-weight: 600; margin-top: 8px; line-height: 1.3; }
+  .stat-hex .ic { font-size: 20px; margin-bottom: 6px; }
+
+  @media (max-width: 760px) {
+    .stat-hex-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-bottom: 22px; }
+    .stat-hex { clip-path: none; width: auto; height: auto; border-radius: 16px; padding: 18px 10px; margin-top: 0 !important; }
+  }
+
+  /* ---------- lists / cards ---------- */
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+
+  .hive-card {
+    padding: 18px 18px 16px;
+    border-left: 5px solid var(--accent);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .hive-card:hover { transform: translateY(-2px); box-shadow: 0 12px 32px var(--shadow-color); }
+  .hive-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .hive-card h3 { margin: 0 0 4px; font-size: 16.5px; }
+  .hive-card .loc { font-size: 12.5px; color: var(--ink-faint); margin-bottom: 12px; }
+  .hive-card .meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink-soft); margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--glass-border); }
+
+  .empty-state {
+    text-align: center;
+    padding: 54px 24px;
+  }
+  .empty-state .ic { font-size: 40px; margin-bottom: 14px; }
+  .empty-state h3 { margin: 0 0 8px; font-size: 17px; }
+  .empty-state p { margin: 0 0 20px; color: var(--ink-soft); font-size: 13.5px; max-width: 340px; margin-left: auto; margin-right: auto; }
+
+  .list-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    border-radius: 13px;
+    transition: background 0.15s ease;
+  }
+  .list-row:hover { background: var(--glass); }
+  .list-row + .list-row { margin-top: 2px; }
+
+  .activity-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+  /* ---------- hive detail ---------- */
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 700; color: var(--ink-soft);
+    cursor: pointer; margin-bottom: 14px;
+  }
+  .back-link:hover { color: var(--accent-2); }
+
+  .hive-detail-header { padding: 22px; margin-bottom: 18px; border-left: 5px solid var(--accent); }
+  .hive-detail-header .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+  .hive-detail-header h2 { margin: 0 0 4px; font-size: 22px; }
+  .hive-detail-header .loc { color: var(--ink-faint); font-size: 13px; margin-bottom: 14px; }
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-top: 14px; }
+  .info-item .k { font-size: 11px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; font-weight: 700; }
+  .info-item .v { font-size: 14px; font-weight: 600; }
+  .hive-notes { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--glass-border); font-size: 13.5px; color: var(--ink-soft); line-height: 1.5; }
+
+  .mini-stats { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .mini-stat { flex: 1; min-width: 140px; padding: 14px 16px; }
+  .mini-stat .num { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--accent-2); }
+  .mini-stat .lbl { font-size: 11.5px; color: var(--ink-soft); font-weight: 600; margin-top: 3px; }
+
+  .insp-entry { padding: 15px 18px; margin-bottom: 10px; }
+  .insp-entry-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
+  .insp-entry-date { font-weight: 700; font-size: 14px; }
+  .insp-entry-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .insp-entry-actions { display: flex; gap: 6px; align-items: center; }
+  .insp-details { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--glass-border); }
+  .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 16px; margin-bottom: 10px; }
+  .kv-grid .k { font-size: 10.5px; color: var(--ink-faint); text-transform: uppercase; font-weight: 700; letter-spacing: 0.03em; }
+  .kv-grid .v { font-size: 13px; font-weight: 600; margin-top: 2px; }
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .tag-chip { padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-2); font-size: 11px; font-weight: 700; }
+  .insp-note-text { font-size: 13px; color: var(--ink-soft); margin-top: 10px; line-height: 1.5; white-space: pre-wrap; }
+
+  /* ---------- tasks ---------- */
+  .task-row { padding: 14px 16px; display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .task-check {
+    width: 24px; height: 24px; border-radius: 8px;
+    border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; font-size: 14px; color: var(--accent-2);
+    transition: all 0.15s ease;
+  }
+  .task-check.checked { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #2A1B08; }
+  .task-body { flex: 1; min-width: 0; }
+  .task-title { font-weight: 700; font-size: 14px; }
+  .task-title.done { text-decoration: line-through; color: var(--ink-faint); }
+  .task-meta { font-size: 11.5px; color: var(--ink-faint); margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ---------- forms / modal ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: var(--overlay-bg);
+    backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .modal {
+    background: var(--glass-strong);
+    backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    width: 100%; max-width: 560px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 26px;
+    margin: auto;
+  }
+  .modal-small { max-width: 400px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .modal-head h3 { margin: 0; font-size: 18px; }
+  .modal-close { cursor: pointer; font-size: 20px; color: var(--ink-faint); line-height: 1; padding: 4px; }
+  .modal-close:hover { color: var(--ink); }
+
+  .field { margin-bottom: 15px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .field input[type=text], .field input[type=number], .field input[type=date], .field select, .field textarea {
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 11px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.5);
+    font-size: 14px;
+    color: var(--ink);
+  }
+  [data-theme="dark"] .field input, [data-theme="dark"] .field select, [data-theme="dark"] .field textarea {
+    background: rgba(0,0,0,0.18);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .field textarea { resize: vertical; min-height: 64px; font-family: var(--font-body); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px,1fr)); gap: 8px; }
+  .check-opt { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--glass-border); cursor: pointer; background: rgba(255,255,255,0.3); }
+  [data-theme="dark"] .check-opt { background: rgba(0,0,0,0.15); }
+  .check-opt input { accent-color: var(--accent); width: 15px; height: 15px; }
+  .toggle-row { display: flex; gap: 8px; }
+  .toggle-opt {
+    flex: 1; padding: 9px; text-align: center; border-radius: 10px;
+    border: 1px solid var(--glass-border); cursor: pointer; font-size: 13px; font-weight: 700;
+    background: rgba(255,255,255,0.3); color: var(--ink-soft);
+  }
+  [data-theme="dark"] .toggle-opt { background: rgba(0,0,0,0.15); }
+  .toggle-opt.selected { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #2A1B08; border-color: transparent; }
+  .modal-footer { display: flex; gap: 10px; margin-top: 22px; }
+  .error-text { color: var(--bad); font-size: 12px; margin-top: 6px; font-weight: 600; }
+  .hint-text { color: var(--ink-faint); font-size: 12px; margin-top: 8px; line-height: 1.5; }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+    background: var(--glass-strong);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 10px 30px var(--shadow-color);
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 13.5px; font-weight: 700;
+    z-index: 200;
+    display: flex; align-items: center; gap: 8px;
+    animation: toast-in 0.25s ease;
+  }
+  @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+  /* ---------- mobile bottom nav ---------- */
+  .bottom-nav { display: none; }
+
+  @media (max-width: 860px) {
+    .sidebar { display: none; }
+    .content { padding: 16px; padding-bottom: 90px; }
+    .topbar { padding: 12px 16px; }
+    .dash-grid { grid-template-columns: 1fr !important; }
+    .bottom-nav {
+      display: flex;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: var(--glass-strong);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--glass-border);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      justify-content: space-around;
+    }
+    .bottom-nav .nav-item { flex-direction: column; gap: 3px; font-size: 10.5px; padding: 6px 10px; flex: 1; text-align: center; justify-content: center; }
+    .bottom-nav .nav-item .ic { font-size: 19px; }
+    .field-row { grid-template-columns: 1fr; }
+    .modal { padding: 20px; border-radius: 18px 18px 0 0; max-height: 92vh; }
+    .overlay { padding: 0; align-items: flex-end; }
+  }
+
+  .scale-in { animation: scale-in 0.18s ease; }
+  @keyframes scale-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+  .fade-in { animation: fade-in 0.2s ease; }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-thumb { background: var(--ink-faint); border-radius: 10px; opacity: 0.4; }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     I18N
+  ============================================================ */
+  const i18n = {
+    ka: {
+      app_title: 'მეფუტკრის დღიური', app_subtitle: 'ელექტრონული დღიური',
+      nav_dashboard: 'მთავარი', nav_hives: 'სკები', nav_tasks: 'დავალებები',
+      settings: 'პარამეტრები', settings_data: 'მონაცემების მართვა',
+      export_data: 'გატანა (JSON)', import_data: 'შემოტანა (JSON)',
+      clear_data: 'ყველა მონაცემის წაშლა', clear_data_warning: 'ეს წაშლის ყველა სკას, დათვალიერებას და დავალებას სამუდამოდ. მოქმედება შეუქცევადია.',
+      dash_active_hives: 'აქტიური სკა', dash_total_inspections: 'დათვალიერება სულ', dash_honey: 'მოწეული თაფლი, კგ', dash_pending_tasks: 'მოლოდინში',
+      dash_recent_activity: 'ბოლო აქტივობა', dash_no_activity: 'აქტივობა ჯერ არ დაფიქსირებულა',
+      dash_upcoming_tasks: 'მოახლოებული დავალებები', dash_no_tasks: 'დავალებები არ არის',
+      dash_new_inspection: 'ახალი დათვალიერება',
+      hives_title: 'სკები', hives_add: 'სკის დამატება',
+      hives_empty_title: 'ჯერ არცერთი სკა არ გაქვთ', hives_empty_body: 'დაამატეთ პირველი სკა და დაიწყეთ დათვალიერებების აღრიცხვა.',
+      hive_name: 'სკის სახელი ან ნომერი', hive_location: 'საფუტკრე / ადგილმდებარეობა',
+      hive_queen_year: 'დედის წელი', hive_queen_mark: 'დედის ფერი / ნიშანი',
+      hive_box_type: 'ყუთის ტიპი', hive_install_date: 'დაყენების თარიღი', hive_notes: 'შენიშვნები',
+      box_langstroth: 'ლანგსტროტი', box_dadant: 'დადანი', box_georgian: 'ქართული ხის სკა', box_other: 'სხვა',
+      never_inspected: 'არასდროს შემოწმებულა', today: 'დღეს', yesterday: 'გუშინ', days_ago: 'დღის წინ',
+      health_good: 'ჯანმრთელია', health_attention: 'საჭიროებს ყურადღებას', health_warning: 'შესამოწმებელია', health_none: 'შემოწმებული არაა',
+      last_inspection: 'ბოლო დათვალიერება',
+      back_to_hives: 'სკებზე დაბრუნება', edit: 'რედაქტირება', delete: 'წაშლა',
+      stat_inspections: 'დათვალიერება', stat_harvested: 'თაფლი, კგ', stat_last_check: 'ბოლო შემოწმებიდან',
+      days_short: 'დღე',
+      inspections_title: 'დათვალიერებები', inspections_add: 'ახალი დათვალიერება',
+      inspections_empty_title: 'ჯერ არ ჩატარებულა დათვალიერება', inspections_empty_body: 'დაამატეთ პირველი ჩანაწერი ამ სკის მდგომარეობის შესახებ.',
+      insp_date: 'თარიღი', insp_weather: 'ამინდი',
+      weather_sunny: 'მზიანი', weather_cloudy: 'ღრუბლიანი', weather_rainy: 'წვიმიანი', weather_windy: 'ქარიანი',
+      insp_queen_seen: 'დედა ფუტკარი შენიშნეთ?', insp_eggs_seen: 'კვერცხი / ლარვები შენიშნეთ?',
+      yes: 'დიახ', no: 'არა',
+      insp_brood: 'ბარტყის სურათი', brood_good: 'კარგი', brood_spotty: 'არათანაბარი', brood_none: 'არ არის',
+      insp_stores: 'თაფლის მარაგი', stores_low: 'დაბალი', stores_medium: 'საშუალო', stores_high: 'მაღალი', stores_full: 'სავსე',
+      insp_strength: 'ოჯახის სიძლიერე', strength_weak: 'სუსტი', strength_moderate: 'საშუალო', strength_strong: 'ძლიერი',
+      insp_temper: 'ხასიათი', temper_calm: 'მშვიდი', temper_normal: 'ნორმალური', temper_aggressive: 'აგრესიული',
+      insp_pests: 'მავნებლები / დაავადებები',
+      pest_varroa: 'ვაროა tick-ი', pest_wax_moth: 'ცვილის ჩრჩილი', pest_nosema: 'ნუზემა', pest_foulbrood: 'ლპობა (EFB/AFB)', pest_other: 'სხვა',
+      insp_actions: 'ჩატარებული სამუშაო',
+      action_feeding: 'კვება', action_treatment: 'დამუშავება', action_add_super: 'სუპერის დამატება', action_remove_super: 'სუპერის მოხსნა',
+      action_split: 'გაყოფა', action_harvest: 'მოსავლის აღება', action_requeen: 'დედის შეცვლა', action_other: 'სხვა',
+      insp_harvest_amount: 'მოწეული თაფლი (კგ)', insp_notes: 'შენიშვნები', details: 'დეტალურად', collapse: 'ჩაკეცვა',
+      tasks_title: 'დავალებები', tasks_add: 'ახალი დავალება',
+      tasks_empty_title: 'დავალებები არ გაქვთ', tasks_empty_body: 'დაამატეთ შეხსენება, მაგალითად შემდეგი დათვალიერების ან დამუშავების შესახებ.',
+      task_title_field: 'დავალების დასახელება', task_due_date: 'ვადა', task_related_hive: 'დაკავშირებული სკა (არასავალდებულო)', task_no_hive: 'ყველა სკა / ზოგადი',
+      overdue: 'ვადაგადაცილებული', due_today: 'ვადა დღეს',
+      form_save: 'შენახვა', form_cancel: 'გაუქმება', form_delete_full: 'წაშლის დადასტურება', form_close: 'დახურვა',
+      confirm_delete_hive: 'წავშალო ეს სკა და მისი ყველა დათვალიერება?',
+      confirm_delete_inspection: 'წავშალო ეს დათვალიერება?',
+      confirm_delete_task: 'წავშალო ეს დავალება?',
+      confirm_clear: 'დარწმუნებული ხართ?',
+      yes_delete: 'დიახ, წაშლა', cancel: 'გაუქმება',
+      toast_hive_saved: 'სკა შენახულია', toast_hive_deleted: 'სკა წაშლილია',
+      toast_inspection_saved: 'დათვალიერება შენახულია', toast_inspection_deleted: 'დათვალიერება წაშლილია',
+      toast_task_saved: 'დავალება შენახულია', toast_task_deleted: 'დავალება წაშლილია', toast_task_done: 'დავალება დასრულებულია',
+      toast_exported: 'მონაცემები გატანილია', toast_imported: 'მონაცემები აღდგენილია', toast_cleared: 'მონაცემები წაიშალა',
+      toast_import_error: 'ფაილის წაკითხვა ვერ მოხერხდა',
+      validation_name_required: 'გთხოვთ მიუთითოთ სახელი', validation_date_required: 'გთხოვთ მიუთითოთ თარიღი',
+      new_hive: 'ახალი სკა', edit_hive: 'სკის რედაქტირება',
+      new_inspection: 'ახალი დათვალიერება', edit_inspection: 'დათვალიერების რედაქტირება',
+      new_task: 'ახალი დავალება',
+      theme_light: 'ღია თემა', theme_dark: 'მუქი თემა',
+      language_label: 'ენა', theme_label: 'თემა', ka_lbl: 'ქართული', en_lbl: 'English',
+      export_hint: 'ჩამოტვირთეთ სარეზერვო ასლი JSON ფაილის სახით.',
+      import_hint: 'აღადგინეთ მონაცემები ადრე გატანილი JSON ფაილიდან. ეს გადაწერს მიმდინარე მონაცემებს.'
+    },
+    en: {
+      app_title: "Beekeeper's Notebook", app_subtitle: 'Electronic journal',
+      nav_dashboard: 'Dashboard', nav_hives: 'Hives', nav_tasks: 'Tasks',
+      settings: 'Settings', settings_data: 'Data management',
+      export_data: 'Export (JSON)', import_data: 'Import (JSON)',
+      clear_data: 'Clear all data', clear_data_warning: 'This permanently deletes every hive, inspection, and task. This cannot be undone.',
+      dash_active_hives: 'Active hives', dash_total_inspections: 'Total inspections', dash_honey: 'Honey harvested, kg', dash_pending_tasks: 'Pending tasks',
+      dash_recent_activity: 'Recent activity', dash_no_activity: 'No activity logged yet',
+      dash_upcoming_tasks: 'Upcoming tasks', dash_no_tasks: 'No tasks yet',
+      dash_new_inspection: 'New inspection',
+      hives_title: 'Hives', hives_add: 'Add hive',
+      hives_empty_title: "You haven't added any hives yet", hives_empty_body: 'Add your first hive to start logging inspections.',
+      hive_name: 'Hive name or number', hive_location: 'Apiary / location',
+      hive_queen_year: 'Queen year', hive_queen_mark: 'Queen color / mark',
+      hive_box_type: 'Box type', hive_install_date: 'Install date', hive_notes: 'Notes',
+      box_langstroth: 'Langstroth', box_dadant: 'Dadant', box_georgian: 'Georgian wooden hive', box_other: 'Other',
+      never_inspected: 'Never inspected', today: 'Today', yesterday: 'Yesterday', days_ago: 'days ago',
+      health_good: 'Healthy', health_attention: 'Needs attention', health_warning: 'Worth checking', health_none: 'Not yet inspected',
+      last_inspection: 'Last inspection',
+      back_to_hives: 'Back to hives', edit: 'Edit', delete: 'Delete',
+      stat_inspections: 'inspections', stat_harvested: 'kg harvested', stat_last_check: 'since last check',
+      days_short: 'd',
+      inspections_title: 'Inspections', inspections_add: 'New inspection',
+      inspections_empty_title: 'No inspections logged yet', inspections_empty_body: "Add your first entry about this hive's condition.",
+      insp_date: 'Date', insp_weather: 'Weather',
+      weather_sunny: 'Sunny', weather_cloudy: 'Cloudy', weather_rainy: 'Rainy', weather_windy: 'Windy',
+      insp_queen_seen: 'Queen seen?', insp_eggs_seen: 'Eggs / larvae seen?',
+      yes: 'Yes', no: 'No',
+      insp_brood: 'Brood pattern', brood_good: 'Good', brood_spotty: 'Spotty', brood_none: 'None',
+      insp_stores: 'Honey stores', stores_low: 'Low', stores_medium: 'Medium', stores_high: 'High', stores_full: 'Full',
+      insp_strength: 'Colony strength', strength_weak: 'Weak', strength_moderate: 'Moderate', strength_strong: 'Strong',
+      insp_temper: 'Temperament', temper_calm: 'Calm', temper_normal: 'Normal', temper_aggressive: 'Aggressive',
+      insp_pests: 'Pests / diseases',
+      pest_varroa: 'Varroa mite', pest_wax_moth: 'Wax moth', pest_nosema: 'Nosema', pest_foulbrood: 'Foulbrood (EFB/AFB)', pest_other: 'Other',
+      insp_actions: 'Actions taken',
+      action_feeding: 'Feeding', action_treatment: 'Treatment', action_add_super: 'Added super', action_remove_super: 'Removed super',
+      action_split: 'Split', action_harvest: 'Honey harvest', action_requeen: 'Requeened', action_other: 'Other',
+      insp_harvest_amount: 'Honey harvested (kg)', insp_notes: 'Notes', details: 'Details', collapse: 'Collapse',
+      tasks_title: 'Tasks', tasks_add: 'Add task',
+      tasks_empty_title: "You don't have any tasks", tasks_empty_body: 'Add a reminder, e.g. for the next inspection or treatment.',
+      task_title_field: 'Task name', task_due_date: 'Due date', task_related_hive: 'Related hive (optional)', task_no_hive: 'All hives / general',
+      overdue: 'Overdue', due_today: 'Due today',
+      form_save: 'Save', form_cancel: 'Cancel', form_delete_full: 'Confirm delete', form_close: 'Close',
+      confirm_delete_hive: 'Delete this hive and all of its inspections?',
+      confirm_delete_inspection: 'Delete this inspection?',
+      confirm_delete_task: 'Delete this task?',
+      confirm_clear: 'Are you sure?',
+      yes_delete: 'Yes, delete', cancel: 'Cancel',
+      toast_hive_saved: 'Hive saved', toast_hive_deleted: 'Hive deleted',
+      toast_inspection_saved: 'Inspection saved', toast_inspection_deleted: 'Inspection deleted',
+      toast_task_saved: 'Task saved', toast_task_deleted: 'Task deleted', toast_task_done: 'Task completed',
+      toast_exported: 'Data exported', toast_imported: 'Data restored', toast_cleared: 'Data cleared',
+      toast_import_error: 'Could not read that file',
+      validation_name_required: 'Please enter a name', validation_date_required: 'Please choose a date',
+      new_hive: 'New hive', edit_hive: 'Edit hive',
+      new_inspection: 'New inspection', edit_inspection: 'Edit inspection',
+      new_task: 'New task',
+      theme_light: 'Light theme', theme_dark: 'Dark theme',
+      language_label: 'Language', theme_label: 'Theme', ka_lbl: 'ქართული', en_lbl: 'English',
+      export_hint: 'Download a backup copy as a JSON file.',
+      import_hint: 'Restore data from a previously exported JSON file. This will overwrite your current data.'
+    }
+  };
+
+  /* ============================================================
+     STATE
+  ============================================================ */
+  let state = {
+    hives: [],
+    inspections: [],
+    tasks: [],
+    settings: { lang: 'ka', theme: 'light' },
+    loaded: false
+  };
+  let ui = {
+    view: 'dashboard',
+    currentHiveId: null,
+    expanded: new Set(),
+    modal: null,
+    toast: null,
+    toastTimer: null
+  };
+
+  const STORAGE_KEY = 'beekeeper-notebook-data';
+
+  function t(key) {
+    const lang = state.settings.lang;
+    return (i18n[lang] && i18n[lang][key]) || i18n.ka[key] || key;
+  }
+
+  /* ============================================================
+     STORAGE
+  ============================================================ */
+  async function loadState() {
+    try {
+      const res = await window.storage.get(STORAGE_KEY);
+      if (res && res.value) {
+        const data = JSON.parse(res.value);
+        state.hives = Array.isArray(data.hives) ? data.hives : [];
+        state.inspections = Array.isArray(data.inspections) ? data.inspections : [];
+        state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+        if (data.settings) state.settings = Object.assign(state.settings, data.settings);
+      }
+    } catch (e) {
+      /* no existing data yet, start fresh */
+    }
+    state.loaded = true;
+  }
+
+  async function saveState() {
+    try {
+      await window.storage.set(STORAGE_KEY, JSON.stringify({
+        hives: state.hives,
+        inspections: state.inspections,
+        tasks: state.tasks,
+        settings: state.settings
+      }));
+    } catch (e) {
+      console.error('Save failed', e);
+    }
+  }
+
+  /* ============================================================
+     UTILITIES
+  ============================================================ */
+  function esc(str) {
+    if (str === null || str === undefined) return '';
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function generateId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function parseLocalDate(dateStr) {
+    if (!dateStr) return null;
+    const parts = dateStr.split('-').map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  const MONTHS = {
+    ka: ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'],
+    en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  };
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const d = parseLocalDate(dateStr);
+    const months = MONTHS[state.settings.lang] || MONTHS.ka;
+    return d.getDate() + ' ' + months[d.getMonth()] + ', ' + d.getFullYear();
+  }
+
+  function daysAgoLabel(dateStr) {
+    const d = parseLocalDate(dateStr);
+    const now = new Date();
+    const a = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diff = Math.round((a - d) / 86400000);
+    if (diff === 0) return t('today');
+    if (diff === 1) return t('yesterday');
+    if (diff < 0) return formatDate(dateStr);
+    return diff + ' ' + t('days_ago');
+  }
+
+  function daysBetweenFromToday(dateStr) {
+    const d = parseLocalDate(dateStr);
+    const now = new Date();
+    const a = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((a - d) / 86400000);
+  }
+
+  function sortByDateDesc(arr, key) {
+    return arr.slice().sort(function (a, b) { return parseLocalDate(b[key]) - parseLocalDate(a[key]); });
+  }
+
+  function hiveInspections(hiveId) {
+    return sortByDateDesc(state.inspections.filter(function (i) { return i.hiveId === hiveId; }), 'date');
+  }
+
+  function getHiveHealth(hiveId) {
+    const list = hiveInspections(hiveId);
+    if (list.length === 0) return 'none';
+    const latest = list[0];
+    if (latest.pests && latest.pests.length > 0) return 'attention';
+    if (latest.queenSeen === false && latest.eggsSeen === false) return 'warning';
+    return 'good';
+  }
+
+  function healthBadge(status) {
+    const map = {
+      good: ['badge-good', '✓', 'health_good'],
+      attention: ['badge-bad', '!', 'health_attention'],
+      warning: ['badge-warn', '?', 'health_warning'],
+      none: ['badge-neutral', '·', 'health_none']
+    };
+    const m = map[status] || map.none;
+    return '<span class="badge ' + m[0] + '">' + m[1] + ' ' + esc(t(m[2])) + '</span>';
+  }
+
+  function totalHarvestForHive(hiveId) {
+    return state.inspections
+      .filter(function (i) { return i.hiveId === hiveId && i.harvestAmount; })
+      .reduce(function (sum, i) { return sum + (parseFloat(i.harvestAmount) || 0); }, 0);
+  }
+
+  function totalHarvestAll() {
+    return state.inspections.reduce(function (sum, i) { return sum + (parseFloat(i.harvestAmount) || 0); }, 0);
+  }
+
+  function fmtNum(n) {
+    return String(Math.round(n * 10) / 10);
+  }
+
+  function hiveName(hiveId) {
+    const h = state.hives.find(function (x) { return x.id === hiveId; });
+    return h ? h.name : '';
+  }
+
+  /* ============================================================
+     TOAST
+  ============================================================ */
+  function showToast(msg) {
+    ui.toast = msg;
+    render();
+    if (ui.toastTimer) clearTimeout(ui.toastTimer);
+    ui.toastTimer = setTimeout(function () {
+      ui.toast = null;
+      render();
+    }, 2400);
+  }
+
+  /* ============================================================
+     RENDER: SHELL
+  ============================================================ */
+  function navItems() {
+    return [
+      { id: 'dashboard', ic: '🏠', label: t('nav_dashboard') },
+      { id: 'hives', ic: '🐝', label: t('nav_hives') },
+      { id: 'tasks', ic: '✅', label: t('nav_tasks') }
+    ];
+  }
+
+  function renderSidebar() {
+    const items = navItems().map(function (it) {
+      return '<div class="nav-item ' + (ui.view === it.id ? 'active' : '') + '" data-action="navigate" data-view="' + it.id + '">' +
+        '<span class="ic">' + it.ic + '</span><span>' + esc(it.label) + '</span></div>';
+    }).join('');
+    return '<div class="sidebar">' +
+      '<div class="brand"><div class="brand-hex">🐝</div><div class="brand-text"><div class="title">' + esc(t('app_title')) + '</div><div class="sub">' + esc(t('app_subtitle')) + '</div></div></div>' +
+      items +
+      '<div class="nav-spacer"></div>' +
+      '<div class="nav-item" data-action="open-settings"><span class="ic">⚙️</span><span>' + esc(t('settings')) + '</span></div>' +
+      '</div>';
+  }
+
+  function renderBottomNav() {
+    const items = navItems().map(function (it) {
+      return '<div class="nav-item ' + (ui.view === it.id ? 'active' : '') + '" data-action="navigate" data-view="' + it.id + '">' +
+        '<span class="ic">' + it.ic + '</span><span>' + esc(it.label) + '</span></div>';
+    }).join('');
+    return '<div class="bottom-nav">' + items +
+      '<div class="nav-item" data-action="open-settings"><span class="ic">⚙️</span><span>' + esc(t('settings')) + '</span></div>' +
+      '</div>';
+  }
+
+  function viewTitle() {
+    if (ui.view === 'dashboard') return t('nav_dashboard');
+    if (ui.view === 'hives') return t('hives_title');
+    if (ui.view === 'hive-detail') { const h = state.hives.find(function (x) { return x.id === ui.currentHiveId; }); return h ? h.name : t('hives_title'); }
+    if (ui.view === 'tasks') return t('tasks_title');
+    return '';
+  }
+
+  function renderTopbar() {
+    const lang = state.settings.lang;
+    const theme = state.settings.theme;
+    return '<div class="topbar">' +
+      '<div class="topbar-title">' + esc(viewTitle()) + '</div>' +
+      '<div class="topbar-actions">' +
+      '<button class="lang-btn" data-action="toggle-lang">' + (lang === 'ka' ? 'ქარ / EN' : 'EN / ქარ') + '</button>' +
+      '<button class="icon-btn" data-action="toggle-theme" title="' + esc(t(theme === 'light' ? 'theme_dark' : 'theme_light')) + '">' + (theme === 'light' ? '🌙' : '☀️') + '</button>' +
+      '<button class="icon-btn" data-action="open-settings" title="' + esc(t('settings')) + '">⚙️</button>' +
+      '</div></div>';
+  }
+
+  /* ============================================================
+     RENDER: DASHBOARD
+  ============================================================ */
+  function renderDashboard() {
+    const activeHives = state.hives.length;
+    const totalInsp = state.inspections.length;
+    const honeyTotal = totalHarvestAll();
+    const pendingTasks = state.tasks.filter(function (x) { return !x.completed; }).length;
+
+    const stats = '<div class="stat-hex-row">' +
+      '<div class="stat-hex"><div class="ic">🐝</div><div class="num mono">' + activeHives + '</div><div class="lbl">' + esc(t('dash_active_hives')) + '</div></div>' +
+      '<div class="stat-hex"><div class="ic">📋</div><div class="num mono">' + totalInsp + '</div><div class="lbl">' + esc(t('dash_total_inspections')) + '</div></div>' +
+      '<div class="stat-hex"><div class="ic">🍯</div><div class="num mono">' + fmtNum(honeyTotal) + '</div><div class="lbl">' + esc(t('dash_honey')) + '</div></div>' +
+      '<div class="stat-hex"><div class="ic">⏰</div><div class="num mono">' + pendingTasks + '</div><div class="lbl">' + esc(t('dash_pending_tasks')) + '</div></div>' +
+      '</div>';
+
+    const recentInsp = sortByDateDesc(state.inspections, 'date').slice(0, 6);
+    let activityHtml = '';
+    if (recentInsp.length === 0) {
+      activityHtml = '<div style="padding:20px 4px;color:var(--ink-faint);font-size:13px;">' + esc(t('dash_no_activity')) + '</div>';
+    } else {
+      activityHtml = recentInsp.map(function (insp) {
+        const hn = hiveName(insp.hiveId);
+        let summary = hn;
+        if (insp.harvestAmount) summary += ' · 🍯 ' + insp.harvestAmount + ' ' + (state.settings.lang === 'ka' ? 'კგ' : 'kg');
+        return '<div class="list-row" data-action="view-hive" data-id="' + esc(insp.hiveId) + '">' +
+          '<div class="activity-dot"></div>' +
+          '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:13.5px;">' + esc(summary) + '</div>' +
+          '<div style="font-size:11.5px;color:var(--ink-faint);">' + esc(formatDate(insp.date)) + '</div></div>' +
+          '</div>';
+      }).join('');
+    }
+
+    const upcoming = state.tasks.filter(function (x) { return !x.completed; }).sort(function (a, b) { return parseLocalDate(a.dueDate) - parseLocalDate(b.dueDate); }).slice(0, 4);
+    let tasksHtml = '';
+    if (upcoming.length === 0) {
+      tasksHtml = '<div style="padding:20px 4px;color:var(--ink-faint);font-size:13px;">' + esc(t('dash_no_tasks')) + '</div>';
+    } else {
+      tasksHtml = upcoming.map(function (task) {
+        const days = daysBetweenFromToday(task.dueDate);
+        let badge = '';
+        if (days > 0) badge = '<span class="badge badge-bad">' + esc(t('overdue')) + '</span>';
+        else if (days === 0) badge = '<span class="badge badge-warn">' + esc(t('due_today')) + '</span>';
+        return '<div class="list-row" data-action="navigate" data-view="tasks">' +
+          '<div class="task-check" data-action="toggle-task" data-id="' + esc(task.id) + '" onclick="event.stopPropagation()"></div>' +
+          '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:13.5px;">' + esc(task.title) + '</div>' +
+          '<div style="font-size:11.5px;color:var(--ink-faint);">' + esc(formatDate(task.dueDate)) + (task.hiveId ? ' · ' + esc(hiveName(task.hiveId)) : '') + '</div></div>' +
+          badge +
+          '</div>';
+      }).join('');
+    }
+
+    return stats +
+      '<div style="display:flex;justify-content:center;margin-bottom:26px;">' +
+      '<button class="btn btn-primary" data-action="new-inspection-picker">+ ' + esc(t('dash_new_inspection')) + '</button>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:16px;" class="dash-grid">' +
+      '<div class="glass-card" style="padding:20px;"><div class="section-title">📋 ' + esc(t('dash_recent_activity')) + '</div>' + activityHtml + '</div>' +
+      '<div class="glass-card" style="padding:20px;"><div class="section-title">⏰ ' + esc(t('dash_upcoming_tasks')) + '</div>' + tasksHtml + '</div>' +
+      '</div>';
+  }
+
+  /* ============================================================
+     RENDER: HIVES LIST
+  ============================================================ */
+  function renderHives() {
+    const addBtn = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">' +
+      '<div class="section-title" style="margin:0;">🐝 ' + esc(t('hives_title')) + '</div>' +
+      '<button class="btn btn-primary" data-action="open-hive-form">+ ' + esc(t('hives_add')) + '</button></div>';
+
+    if (state.hives.length === 0) {
+      return addBtn + '<div class="glass-card empty-state"><div class="ic">🍯</div><h3>' + esc(t('hives_empty_title')) + '</h3><p>' + esc(t('hives_empty_body')) + '</p>' +
+        '<button class="btn btn-primary" data-action="open-hive-form">+ ' + esc(t('hives_add')) + '</button></div>';
+    }
+
+    const cards = state.hives.map(function (h) {
+      const health = getHiveHealth(h.id);
+      const insList = hiveInspections(h.id);
+      const lastLabel = insList.length ? daysAgoLabel(insList[0].date) : t('never_inspected');
+      return '<div class="glass-card hive-card" data-action="view-hive" data-id="' + esc(h.id) + '">' +
+        '<div class="hive-card-top"><h3>' + esc(h.name) + '</h3></div>' +
+        '<div class="loc">' + (h.location ? esc(h.location) : '&nbsp;') + '</div>' +
+        healthBadge(health) +
+        '<div class="meta-row"><span>' + esc(t('last_inspection')) + '</span><span style="font-weight:700;">' + esc(lastLabel) + '</span></div>' +
+        '</div>';
+    }).join('');
+
+    return addBtn + '<div class="grid-cards">' + cards + '</div>';
+  }
+
+  /* ============================================================
+     RENDER: HIVE DETAIL
+  ============================================================ */
+  function renderHiveDetail() {
+    const h = state.hives.find(function (x) { return x.id === ui.currentHiveId; });
+    if (!h) { ui.view = 'hives'; return renderHives(); }
+    const insList = hiveInspections(h.id);
+    const totalHarvest = totalHarvestForHive(h.id);
+    const daysSince = insList.length ? Math.abs(daysBetweenFromToday(insList[0].date)) : null;
+
+    const boxLabels = { langstroth: 'box_langstroth', dadant: 'box_dadant', georgian: 'box_georgian', other: 'box_other' };
+
+    let infoItems = '';
+    infoItems += '<div class="info-item"><div class="k">' + esc(t('hive_queen_year')) + '</div><div class="v">' + (h.queenYear ? esc(h.queenYear) : '—') + '</div></div>';
+    infoItems += '<div class="info-item"><div class="k">' + esc(t('hive_queen_mark')) + '</div><div class="v">' + (h.queenMark ? esc(h.queenMark) : '—') + '</div></div>';
+    infoItems += '<div class="info-item"><div class="k">' + esc(t('hive_box_type')) + '</div><div class="v">' + esc(t(boxLabels[h.boxType] || 'box_other')) + '</div></div>';
+    infoItems += '<div class="info-item"><div class="k">' + esc(t('hive_install_date')) + '</div><div class="v">' + (h.installDate ? esc(formatDate(h.installDate)) : '—') + '</div></div>';
+
+    const header = '<div class="back-link" data-action="navigate" data-view="hives">← ' + esc(t('back_to_hives')) + '</div>' +
+      '<div class="glass-card hive-detail-header">' +
+      '<div class="top-row"><div><h2>' + esc(h.name) + '</h2><div class="loc">' + (h.location ? esc(h.location) : '') + '</div></div>' +
+      '<div style="display:flex;gap:8px;">' +
+      healthBadge(getHiveHealth(h.id)) +
+      '<button class="btn btn-ghost btn-sm" data-action="open-hive-form" data-id="' + esc(h.id) + '">✎ ' + esc(t('edit')) + '</button>' +
+      '<button class="btn btn-danger btn-sm" data-action="confirm-delete-hive" data-id="' + esc(h.id) + '">🗑</button>' +
+      '</div></div>' +
+      '<div class="info-grid">' + infoItems + '</div>' +
+      (h.notes ? '<div class="hive-notes">' + esc(h.notes) + '</div>' : '') +
+      '</div>';
+
+    const miniStats = '<div class="mini-stats">' +
+      '<div class="glass-card mini-stat"><div class="num mono">' + insList.length + '</div><div class="lbl">' + esc(t('stat_inspections')) + '</div></div>' +
+      '<div class="glass-card mini-stat"><div class="num mono">' + fmtNum(totalHarvest) + '</div><div class="lbl">' + esc(t('stat_harvested')) + '</div></div>' +
+      '<div class="glass-card mini-stat"><div class="num mono">' + (daysSince === null ? '—' : daysSince + ' ' + esc(t('days_short'))) + '</div><div class="lbl">' + esc(t('stat_last_check')) + '</div></div>' +
+      '</div>';
+
+    const addBtn = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">' +
+      '<div class="section-title" style="margin:0;">📋 ' + esc(t('inspections_title')) + '</div>' +
+      '<button class="btn btn-primary" data-action="open-inspection-form" data-hive-id="' + esc(h.id) + '">+ ' + esc(t('inspections_add')) + '</button></div>';
+
+    let listHtml = '';
+    if (insList.length === 0) {
+      listHtml = '<div class="glass-card empty-state"><div class="ic">📋</div><h3>' + esc(t('inspections_empty_title')) + '</h3><p>' + esc(t('inspections_empty_body')) + '</p>' +
+        '<button class="btn btn-primary" data-action="open-inspection-form" data-hive-id="' + esc(h.id) + '">+ ' + esc(t('inspections_add')) + '</button></div>';
+    } else {
+      listHtml = insList.map(function (insp) { return renderInspectionEntry(insp); }).join('');
+    }
+
+    return header + miniStats + addBtn + listHtml;
+  }
+
+  function pillLabel(key, labelKey) {
+    return key ? '<span class="badge badge-neutral">' + esc(t(labelKey)) + '</span>' : '';
+  }
+
+  function renderInspectionEntry(insp) {
+    const expanded = ui.expanded.has(insp.id);
+    const broodMap = { good: 'brood_good', spotty: 'brood_spotty', none: 'brood_none' };
+    const storesMap = { low: 'stores_low', medium: 'stores_medium', high: 'stores_high', full: 'stores_full' };
+    const strengthMap = { weak: 'strength_weak', moderate: 'strength_moderate', strong: 'strength_strong' };
+    const temperMap = { calm: 'temper_calm', normal: 'temper_normal', aggressive: 'temper_aggressive' };
+    const weatherMap = { sunny: 'weather_sunny', cloudy: 'weather_cloudy', rainy: 'weather_rainy', windy: 'weather_windy' };
+    const pestMap = { varroa: 'pest_varroa', wax_moth: 'pest_wax_moth', nosema: 'pest_nosema', foulbrood: 'pest_foulbrood', other: 'pest_other' };
+    const actionMap = { feeding: 'action_feeding', treatment: 'action_treatment', add_super: 'action_add_super', remove_super: 'action_remove_super', split: 'action_split', harvest: 'action_harvest', requeen: 'action_requeen', other: 'action_other' };
+
+    const badges = [];
+    if (insp.pests && insp.pests.length) badges.push('<span class="badge badge-bad">⚠ ' + insp.pests.length + '</span>');
+    if (insp.harvestAmount) badges.push('<span class="badge badge-good">🍯 ' + esc(insp.harvestAmount) + '</span>');
+    if (insp.queenSeen) badges.push('<span class="badge badge-neutral">👑</span>');
+
+    let details = '';
+    if (expanded) {
+      let kv = '<div class="kv-grid">';
+      kv += '<div><div class="k">' + esc(t('insp_weather')) + '</div><div class="v">' + (insp.weather ? esc(t(weatherMap[insp.weather])) : '—') + '</div></div>';
+      kv += '<div><div class="k">' + esc(t('insp_queen_seen')) + '</div><div class="v">' + esc(t(insp.queenSeen ? 'yes' : 'no')) + '</div></div>';
+      kv += '<div><div class="k">' + esc(t('insp_eggs_seen')) + '</div><div class="v">' + esc(t(insp.eggsSeen ? 'yes' : 'no')) + '</div></div>';
+      kv += '<div><div class="k">' + esc(t('insp_brood')) + '</div><div class="v">' + (insp.brood ? esc(t(broodMap[insp.brood])) : '—') + '</div></div>';
+      kv += '<div><div class="k">' + esc(t('insp_stores')) + '</div><div class="v">' + (insp.stores ? esc(t(storesMap[insp.stores])) : '—') + '</div></div>';
+      kv += '<div><div class="k">' + esc(t('insp_strength')) + '</div><div class="v">' + (insp.strength ? esc(t(strengthMap[insp.strength])) : '—') + '</div></div>';
+      kv += '<div><div class="k">' + esc(t('insp_temper')) + '</div><div class="v">' + (insp.temper ? esc(t(temperMap[insp.temper])) : '—') + '</div></div>';
+      if (insp.harvestAmount) kv += '<div><div class="k">' + esc(t('insp_harvest_amount')) + '</div><div class="v">' + esc(insp.harvestAmount) + '</div></div>';
+      kv += '</div>';
+
+      let pestsRow = '';
+      if (insp.pests && insp.pests.length) {
+        pestsRow = '<div class="k" style="font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;font-weight:700;margin-top:8px;">' + esc(t('insp_pests')) + '</div><div class="tag-row">' +
+          insp.pests.map(function (p) { return '<span class="tag-chip">' + esc(t(pestMap[p] || 'pest_other')) + '</span>'; }).join('') + '</div>';
+      }
+      let actionsRow = '';
+      if (insp.actions && insp.actions.length) {
+        actionsRow = '<div class="k" style="font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;font-weight:700;margin-top:8px;">' + esc(t('insp_actions')) + '</div><div class="tag-row">' +
+          insp.actions.map(function (a) { return '<span class="tag-chip">' + esc(t(actionMap[a] || 'action_other')) + '</span>'; }).join('') + '</div>';
+      }
+      const notesRow = insp.notes ? '<div class="insp-note-text">' + esc(insp.notes) + '</div>' : '';
+
+      details = '<div class="insp-details">' + kv + pestsRow + actionsRow + notesRow +
+        '<div style="display:flex;gap:8px;margin-top:14px;">' +
+        '<button class="btn btn-ghost btn-sm" data-action="open-inspection-form" data-hive-id="' + esc(insp.hiveId) + '" data-id="' + esc(insp.id) + '">✎ ' + esc(t('edit')) + '</button>' +
+        '<button class="btn btn-danger btn-sm" data-action="confirm-delete-inspection" data-id="' + esc(insp.id) + '">🗑 ' + esc(t('delete')) + '</button>' +
+        '</div></div>';
+    }
+
+    return '<div class="glass-card insp-entry">' +
+      '<div class="insp-entry-head" data-action="toggle-expand" data-id="' + esc(insp.id) + '">' +
+      '<div><div class="insp-entry-date">' + esc(formatDate(insp.date)) + '</div></div>' +
+      '<div class="insp-entry-badges">' + badges.join('') + '<span style="color:var(--ink-faint);font-size:12px;margin-left:4px;">' + (expanded ? '▲' : '▼') + '</span></div>' +
+      '</div>' + details + '</div>';
+  }
+
+  /* ============================================================
+     RENDER: TASKS
+  ============================================================ */
+  function renderTasks() {
+    const addBtn = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">' +
+      '<div class="section-title" style="margin:0;">✅ ' + esc(t('tasks_title')) + '</div>' +
+      '<button class="btn btn-primary" data-action="open-task-form">+ ' + esc(t('tasks_add')) + '</button></div>';
+
+    if (state.tasks.length === 0) {
+      return addBtn + '<div class="glass-card empty-state"><div class="ic">✅</div><h3>' + esc(t('tasks_empty_title')) + '</h3><p>' + esc(t('tasks_empty_body')) + '</p>' +
+        '<button class="btn btn-primary" data-action="open-task-form">+ ' + esc(t('tasks_add')) + '</button></div>';
+    }
+
+    const sorted = state.tasks.slice().sort(function (a, b) {
+      if (a.completed !== b.completed) return a.completed ? 1 : -1;
+      return parseLocalDate(a.dueDate) - parseLocalDate(b.dueDate);
+    });
+
+    const rows = sorted.map(function (task) {
+      const days = daysBetweenFromToday(task.dueDate);
+      let badge = '';
+      if (!task.completed) {
+        if (days > 0) badge = '<span class="badge badge-bad">' + esc(t('overdue')) + '</span>';
+        else if (days === 0) badge = '<span class="badge badge-warn">' + esc(t('due_today')) + '</span>';
+      }
+      return '<div class="glass-card task-row">' +
+        '<div class="task-check ' + (task.completed ? 'checked' : '') + '" data-action="toggle-task" data-id="' + esc(task.id) + '">' + (task.completed ? '✓' : '') + '</div>' +
+        '<div class="task-body"><div class="task-title ' + (task.completed ? 'done' : '') + '">' + esc(task.title) + '</div>' +
+        '<div class="task-meta"><span>' + esc(formatDate(task.dueDate)) + '</span>' + (task.hiveId ? '<span>· ' + esc(hiveName(task.hiveId)) + '</span>' : '') + '</div></div>' +
+        badge +
+        '<button class="icon-btn" data-action="confirm-delete-task" data-id="' + esc(task.id) + '" style="width:32px;height:32px;font-size:13px;">🗑</button>' +
+        '</div>';
+    }).join('');
+
+    return addBtn + rows;
+  }
+
+  /* ============================================================
+     MODALS
+  ============================================================ */
+  function toggleGroup(name, options, selected) {
+    return '<div class="toggle-row" id="toggle-' + name + '">' + options.map(function (o) {
+      return '<div class="toggle-opt ' + (selected === o.value ? 'selected' : '') + '" data-toggle="' + name + '" data-value="' + o.value + '">' + esc(t(o.label)) + '</div>';
+    }).join('') + '</div>';
+  }
+
+  function checkboxGroup(name, options, selectedArr) {
+    selectedArr = selectedArr || [];
+    return '<div class="checkbox-grid">' + options.map(function (o) {
+      const checked = selectedArr.indexOf(o.value) > -1;
+      return '<label class="check-opt"><input type="checkbox" class="' + name + '-cb" value="' + o.value + '" ' + (checked ? 'checked' : '') + '>' + esc(t(o.label)) + '</label>';
+    }).join('') + '</div>';
+  }
+
+  function renderHiveFormModal(hiveId) {
+    const h = hiveId ? state.hives.find(function (x) { return x.id === hiveId; }) : null;
+    const isEdit = !!h;
+    return '<div class="modal scale-in">' +
+      '<div class="modal-head"><h3>' + esc(t(isEdit ? 'edit_hive' : 'new_hive')) + '</h3><span class="modal-close" data-action="close-modal">✕</span></div>' +
+      '<div class="field"><label>' + esc(t('hive_name')) + ' *</label><input type="text" id="f-hive-name" value="' + (h ? esc(h.name) : '') + '" placeholder="' + esc(t('hive_name')) + '"></div>' +
+      '<div class="field"><label>' + esc(t('hive_location')) + '</label><input type="text" id="f-hive-location" value="' + (h ? esc(h.location) : '') + '"></div>' +
+      '<div class="field-row">' +
+      '<div class="field"><label>' + esc(t('hive_queen_year')) + '</label><input type="text" id="f-hive-queen-year" value="' + (h ? esc(h.queenYear) : '') + '" placeholder="2026"></div>' +
+      '<div class="field"><label>' + esc(t('hive_queen_mark')) + '</label><input type="text" id="f-hive-queen-mark" value="' + (h ? esc(h.queenMark) : '') + '"></div>' +
+      '</div>' +
+      '<div class="field-row">' +
+      '<div class="field"><label>' + esc(t('hive_box_type')) + '</label><select id="f-hive-box-type">' +
+      ['langstroth', 'dadant', 'georgian', 'other'].map(function (v) {
+        return '<option value="' + v + '" ' + (h && h.boxType === v ? 'selected' : '') + '>' + esc(t('box_' + v)) + '</option>';
+      }).join('') + '</select></div>' +
+      '<div class="field"><label>' + esc(t('hive_install_date')) + '</label><input type="date" id="f-hive-install-date" value="' + (h ? esc(h.installDate) : '') + '"></div>' +
+      '</div>' +
+      '<div class="field"><label>' + esc(t('hive_notes')) + '</label><textarea id="f-hive-notes">' + (h ? esc(h.notes) : '') + '</textarea></div>' +
+      '<div id="f-hive-error"></div>' +
+      '<div class="modal-footer">' +
+      '<button class="btn btn-ghost btn-block" data-action="close-modal">' + esc(t('form_cancel')) + '</button>' +
+      '<button class="btn btn-primary btn-block" data-action="save-hive" data-id="' + (h ? esc(h.id) : '') + '">' + esc(t('form_save')) + '</button>' +
+      '</div></div>';
+  }
+
+  function renderInspectionFormModal(hiveIdForNew, inspId) {
+    const insp = inspId ? state.inspections.find(function (x) { return x.id === inspId; }) : null;
+    const isEdit = !!insp;
+    const hiveId = insp ? insp.hiveId : hiveIdForNew;
+    const showHarvest = insp && insp.actions && insp.actions.indexOf('harvest') > -1;
+
+    return '<div class="modal scale-in">' +
+      '<div class="modal-head"><h3>' + esc(t(isEdit ? 'edit_inspection' : 'new_inspection')) + '</h3><span class="modal-close" data-action="close-modal">✕</span></div>' +
+      '<div class="field-row">' +
+      '<div class="field"><label>' + esc(t('insp_date')) + ' *</label><input type="date" id="f-insp-date" value="' + (insp ? esc(insp.date) : todayStr()) + '"></div>' +
+      '<div class="field"><label>' + esc(t('insp_weather')) + '</label><select id="f-insp-weather">' +
+      '<option value="">—</option>' +
+      ['sunny', 'cloudy', 'rainy', 'windy'].map(function (v) { return '<option value="' + v + '" ' + (insp && insp.weather === v ? 'selected' : '') + '>' + esc(t('weather_' + v)) + '</option>'; }).join('') +
+      '</select></div></div>' +
+
+      '<div class="field"><label>' + esc(t('insp_queen_seen')) + '</label>' + toggleGroup('queen-seen', [{ value: 'yes', label: 'yes' }, { value: 'no', label: 'no' }], insp ? (insp.queenSeen ? 'yes' : 'no') : 'yes') + '</div>' +
+      '<div class="field"><label>' + esc(t('insp_eggs_seen')) + '</label>' + toggleGroup('eggs-seen', [{ value: 'yes', label: 'yes' }, { value: 'no', label: 'no' }], insp ? (insp.eggsSeen ? 'yes' : 'no') : 'yes') + '</div>' +
+
+      '<div class="field"><label>' + esc(t('insp_brood')) + '</label>' + toggleGroup('brood', [{ value: 'good', label: 'brood_good' }, { value: 'spotty', label: 'brood_spotty' }, { value: 'none', label: 'brood_none' }], insp ? insp.brood : 'good') + '</div>' +
+      '<div class="field"><label>' + esc(t('insp_stores')) + '</label>' + toggleGroup('stores', [{ value: 'low', label: 'stores_low' }, { value: 'medium', label: 'stores_medium' }, { value: 'high', label: 'stores_high' }, { value: 'full', label: 'stores_full' }], insp ? insp.stores : 'medium') + '</div>' +
+      '<div class="field"><label>' + esc(t('insp_strength')) + '</label>' + toggleGroup('strength', [{ value: 'weak', label: 'strength_weak' }, { value: 'moderate', label: 'strength_moderate' }, { value: 'strong', label: 'strength_strong' }], insp ? insp.strength : 'moderate') + '</div>' +
+      '<div class="field"><label>' + esc(t('insp_temper')) + '</label>' + toggleGroup('temper', [{ value: 'calm', label: 'temper_calm' }, { value: 'normal', label: 'temper_normal' }, { value: 'aggressive', label: 'temper_aggressive' }], insp ? insp.temper : 'calm') + '</div>' +
+
+      '<div class="field"><label>' + esc(t('insp_pests')) + '</label>' + checkboxGroup('pest', [
+        { value: 'varroa', label: 'pest_varroa' }, { value: 'wax_moth', label: 'pest_wax_moth' }, { value: 'nosema', label: 'pest_nosema' }, { value: 'foulbrood', label: 'pest_foulbrood' }, { value: 'other', label: 'pest_other' }
+      ], insp ? insp.pests : []) + '</div>' +
+
+      '<div class="field"><label>' + esc(t('insp_actions')) + '</label>' + checkboxGroup('action', [
+        { value: 'feeding', label: 'action_feeding' }, { value: 'treatment', label: 'action_treatment' }, { value: 'add_super', label: 'action_add_super' }, { value: 'remove_super', label: 'action_remove_super' },
+        { value: 'split', label: 'action_split' }, { value: 'harvest', label: 'action_harvest' }, { value: 'requeen', label: 'action_requeen' }, { value: 'other', label: 'action_other' }
+      ], insp ? insp.actions : []) + '</div>' +
+
+      '<div class="field" id="f-harvest-field" style="display:' + (showHarvest ? 'block' : 'none') + ';"><label>' + esc(t('insp_harvest_amount')) + '</label><input type="number" min="0" step="0.1" id="f-insp-harvest" value="' + (insp && insp.harvestAmount ? esc(insp.harvestAmount) : '') + '"></div>' +
+
+      '<div class="field"><label>' + esc(t('insp_notes')) + '</label><textarea id="f-insp-notes">' + (insp ? esc(insp.notes) : '') + '</textarea></div>' +
+      '<div id="f-insp-error"></div>' +
+      '<div class="modal-footer">' +
+      '<button class="btn btn-ghost btn-block" data-action="close-modal">' + esc(t('form_cancel')) + '</button>' +
+      '<button class="btn btn-primary btn-block" data-action="save-inspection" data-hive-id="' + esc(hiveId) + '" data-id="' + (insp ? esc(insp.id) : '') + '">' + esc(t('form_save')) + '</button>' +
+      '</div></div>';
+  }
+
+  function renderTaskFormModal(taskId) {
+    const task = taskId ? state.tasks.find(function (x) { return x.id === taskId; }) : null;
+    const hiveOptions = '<option value="">' + esc(t('task_no_hive')) + '</option>' + state.hives.map(function (h) {
+      return '<option value="' + esc(h.id) + '" ' + (task && task.hiveId === h.id ? 'selected' : '') + '>' + esc(h.name) + '</option>';
+    }).join('');
+    return '<div class="modal modal-small scale-in">' +
+      '<div class="modal-head"><h3>' + esc(t('new_task')) + '</h3><span class="modal-close" data-action="close-modal">✕</span></div>' +
+      '<div class="field"><label>' + esc(t('task_title_field')) + ' *</label><input type="text" id="f-task-title" value="' + (task ? esc(task.title) : '') + '"></div>' +
+      '<div class="field"><label>' + esc(t('task_due_date')) + ' *</label><input type="date" id="f-task-due" value="' + (task ? esc(task.dueDate) : todayStr()) + '"></div>' +
+      '<div class="field"><label>' + esc(t('task_related_hive')) + '</label><select id="f-task-hive">' + hiveOptions + '</select></div>' +
+      '<div id="f-task-error"></div>' +
+      '<div class="modal-footer">' +
+      '<button class="btn btn-ghost btn-block" data-action="close-modal">' + esc(t('form_cancel')) + '</button>' +
+      '<button class="btn btn-primary btn-block" data-action="save-task" data-id="' + (task ? esc(task.id) : '') + '">' + esc(t('form_save')) + '</button>' +
+      '</div></div>';
+  }
+
+  function renderConfirmModal(m) {
+    return '<div class="modal modal-small scale-in">' +
+      '<div class="modal-head"><h3>' + esc(t('confirm_clear')) + '</h3><span class="modal-close" data-action="close-modal">✕</span></div>' +
+      '<p style="font-size:13.5px;color:var(--ink-soft);line-height:1.5;">' + esc(m.message) + '</p>' +
+      '<div class="modal-footer">' +
+      '<button class="btn btn-ghost btn-block" data-action="close-modal">' + esc(t('cancel')) + '</button>' +
+      '<button class="btn btn-danger btn-block" data-action="' + m.confirmAction + '" data-id="' + (m.id ? esc(m.id) : '') + '">' + esc(t('yes_delete')) + '</button>' +
+      '</div></div>';
+  }
+
+  function renderSettingsModal() {
+    return '<div class="modal scale-in">' +
+      '<div class="modal-head"><h3>⚙️ ' + esc(t('settings')) + '</h3><span class="modal-close" data-action="close-modal">✕</span></div>' +
+      '<div class="field"><label>' + esc(t('language_label')) + '</label>' +
+      '<div class="toggle-row">' +
+      '<div class="toggle-opt ' + (state.settings.lang === 'ka' ? 'selected' : '') + '" data-action="set-lang" data-value="ka">' + esc(t('ka_lbl')) + '</div>' +
+      '<div class="toggle-opt ' + (state.settings.lang === 'en' ? 'selected' : '') + '" data-action="set-lang" data-value="en">' + esc(t('en_lbl')) + '</div>' +
+      '</div></div>' +
+      '<div class="field"><label>' + esc(t('theme_label')) + '</label>' +
+      '<div class="toggle-row">' +
+      '<div class="toggle-opt ' + (state.settings.theme === 'light' ? 'selected' : '') + '" data-action="set-theme" data-value="light">☀️ ' + esc(t('theme_light')) + '</div>' +
+      '<div class="toggle-opt ' + (state.settings.theme === 'dark' ? 'selected' : '') + '" data-action="set-theme" data-value="dark">🌙 ' + esc(t('theme_dark')) + '</div>' +
+      '</div></div>' +
+      '<div class="field" style="border-top:1px dashed var(--glass-border);padding-top:16px;margin-top:18px;">' +
+      '<label>' + esc(t('settings_data')) + '</label>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+      '<button class="btn btn-ghost" data-action="export-data">⬇ ' + esc(t('export_data')) + '</button>' +
+      '<button class="btn btn-ghost" data-action="trigger-import">⬆ ' + esc(t('import_data')) + '</button>' +
+      '<input type="file" id="import-file-input" accept="application/json" style="display:none;">' +
+      '</div>' +
+      '<div class="hint-text">' + esc(t('export_hint')) + ' ' + esc(t('import_hint')) + '</div>' +
+      '</div>' +
+      '<div class="field">' +
+      '<button class="btn btn-danger btn-block" data-action="confirm-clear-data">🗑 ' + esc(t('clear_data')) + '</button>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function renderHivePickerModal() {
+    if (state.hives.length === 0) {
+      return '<div class="modal modal-small scale-in">' +
+        '<div class="modal-head"><h3>' + esc(t('dash_new_inspection')) + '</h3><span class="modal-close" data-action="close-modal">✕</span></div>' +
+        '<p style="font-size:13.5px;color:var(--ink-soft);">' + esc(t('hives_empty_body')) + '</p>' +
+        '<div class="modal-footer"><button class="btn btn-primary btn-block" data-action="open-hive-form">+ ' + esc(t('hives_add')) + '</button></div></div>';
+    }
+    const opts = state.hives.map(function (h) {
+      return '<div class="list-row" style="cursor:pointer;" data-action="open-inspection-form" data-hive-id="' + esc(h.id) + '">' +
+        '<span style="font-size:18px;">🐝</span><div style="font-weight:700;font-size:14px;">' + esc(h.name) + '</div></div>';
+    }).join('');
+    return '<div class="modal modal-small scale-in">' +
+      '<div class="modal-head"><h3>' + esc(t('dash_new_inspection')) + '</h3><span class="modal-close" data-action="close-modal">✕</span></div>' +
+      opts + '</div>';
+  }
+
+  function renderModal() {
+    if (!ui.modal) return '';
+    let inner = '';
+    if (ui.modal.type === 'hive-form') inner = renderHiveFormModal(ui.modal.id);
+    else if (ui.modal.type === 'inspection-form') inner = renderInspectionFormModal(ui.modal.hiveId, ui.modal.id);
+    else if (ui.modal.type === 'task-form') inner = renderTaskFormModal(ui.modal.id);
+    else if (ui.modal.type === 'confirm') inner = renderConfirmModal(ui.modal);
+    else if (ui.modal.type === 'settings') inner = renderSettingsModal();
+    else if (ui.modal.type === 'hive-picker') inner = renderHivePickerModal();
+    return '<div class="overlay" data-action="overlay-click">' + inner + '</div>';
+  }
+
+  /* ============================================================
+     MASTER RENDER
+  ============================================================ */
+  function renderMain() {
+    if (ui.view === 'dashboard') return renderDashboard();
+    if (ui.view === 'hives') return renderHives();
+    if (ui.view === 'hive-detail') return renderHiveDetail();
+    if (ui.view === 'tasks') return renderTasks();
+    return renderDashboard();
+  }
+
+  function render() {
+    const app = document.getElementById('app');
+    document.body.setAttribute('data-theme', state.settings.theme);
+    document.documentElement.lang = state.settings.lang;
+
+    if (!state.loaded) {
+      app.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-size:14px;color:var(--ink-soft);">🐝 ...</div>';
+      return;
+    }
+
+    app.innerHTML =
+      '<div class="shell">' +
+      renderSidebar() +
+      '<div class="main-area">' + renderTopbar() + '<div class="content fade-in">' + renderMain() + '</div></div>' +
+      '</div>' +
+      renderBottomNav() +
+      renderModal() +
+      (ui.toast ? '<div class="toast">' + esc(ui.toast) + '</div>' : '');
+
+    afterRenderHooks();
+  }
+
+  function afterRenderHooks() {
+    if (ui.modal && ui.modal.type === 'inspection-form') {
+      const cbs = document.querySelectorAll('.action-cb');
+      cbs.forEach(function (cb) {
+        cb.addEventListener('change', function () {
+          const harvestChecked = document.querySelector('.action-cb[value="harvest"]').checked;
+          const field = document.getElementById('f-harvest-field');
+          if (field) field.style.display = harvestChecked ? 'block' : 'none';
+        });
+      });
+    }
+    if (ui.modal && ui.modal.type === 'settings') {
+      const fileInput = document.getElementById('import-file-input');
+      if (fileInput) fileInput.addEventListener('change', handleImportFile);
+    }
+  }
+
+  /* ============================================================
+     CRUD ACTIONS
+  ============================================================ */
+  function openHiveForm(id) { ui.modal = { type: 'hive-form', id: id || null }; render(); }
+  function openInspectionForm(hiveId, id) { ui.modal = { type: 'inspection-form', hiveId: hiveId, id: id || null }; render(); }
+  function openTaskForm(id) { ui.modal = { type: 'task-form', id: id || null }; render(); }
+  function closeModal() { ui.modal = null; render(); }
+
+  function saveHive(id) {
+    const name = document.getElementById('f-hive-name').value.trim();
+    const errBox = document.getElementById('f-hive-error');
+    if (!name) { errBox.innerHTML = '<div class="error-text">' + esc(t('validation_name_required')) + '</div>'; return; }
+    const data = {
+      name: name,
+      location: document.getElementById('f-hive-location').value.trim(),
+      queenYear: document.getElementById('f-hive-queen-year').value.trim(),
+      queenMark: document.getElementById('f-hive-queen-mark').value.trim(),
+      boxType: document.getElementById('f-hive-box-type').value,
+      installDate: document.getElementById('f-hive-install-date').value,
+      notes: document.getElementById('f-hive-notes').value.trim()
+    };
+    if (id) {
+      const h = state.hives.find(function (x) { return x.id === id; });
+      Object.assign(h, data);
+    } else {
+      data.id = generateId();
+      data.createdAt = todayStr();
+      state.hives.push(data);
+    }
+    saveState();
+    closeModal();
+    showToast(t('toast_hive_saved'));
+  }
+
+  function deleteHive(id) {
+    state.hives = state.hives.filter(function (x) { return x.id !== id; });
+    state.inspections = state.inspections.filter(function (x) { return x.hiveId !== id; });
+    state.tasks = state.tasks.filter(function (x) { return x.hiveId !== id; });
+    saveState();
+    ui.modal = null;
+    ui.view = 'hives';
+    render();
+    showToast(t('toast_hive_deleted'));
+  }
+
+  function readToggle(name, fallback) {
+    const el = document.querySelector('.toggle-opt.selected[data-toggle="' + name + '"]');
+    return el ? el.getAttribute('data-value') : fallback;
+  }
+
+  function readCheckboxGroup(cls) {
+    return Array.prototype.slice.call(document.querySelectorAll('.' + cls + '-cb:checked')).map(function (cb) { return cb.value; });
+  }
+
+  function saveInspection(hiveId, id) {
+    const date = document.getElementById('f-insp-date').value;
+    const errBox = document.getElementById('f-insp-error');
+    if (!date) { errBox.innerHTML = '<div class="error-text">' + esc(t('validation_date_required')) + '</div>'; return; }
+    const actions = readCheckboxGroup('action');
+    const harvestVal = document.getElementById('f-insp-harvest') ? document.getElementById('f-insp-harvest').value : '';
+    const data = {
+      hiveId: hiveId,
+      date: date,
+      weather: document.getElementById('f-insp-weather').value,
+      queenSeen: readToggle('queen-seen', 'yes') === 'yes',
+      eggsSeen: readToggle('eggs-seen', 'yes') === 'yes',
+      brood: readToggle('brood', 'good'),
+      stores: readToggle('stores', 'medium'),
+      strength: readToggle('strength', 'moderate'),
+      temper: readToggle('temper', 'calm'),
+      pests: readCheckboxGroup('pest'),
+      actions: actions,
+      harvestAmount: actions.indexOf('harvest') > -1 && harvestVal ? parseFloat(harvestVal) : null,
+      notes: document.getElementById('f-insp-notes').value.trim()
+    };
+    if (id) {
+      const insp = state.inspections.find(function (x) { return x.id === id; });
+      Object.assign(insp, data);
+    } else {
+      data.id = generateId();
+      state.inspections.push(data);
+    }
+    saveState();
+    closeModal();
+    showToast(t('toast_inspection_saved'));
+  }
+
+  function deleteInspection(id) {
+    state.inspections = state.inspections.filter(function (x) { return x.id !== id; });
+    saveState();
+    ui.modal = null;
+    render();
+    showToast(t('toast_inspection_deleted'));
+  }
+
+  function saveTask(id) {
+    const title = document.getElementById('f-task-title').value.trim();
+    const due = document.getElementById('f-task-due').value;
+    const errBox = document.getElementById('f-task-error');
+    if (!title) { errBox.innerHTML = '<div class="error-text">' + esc(t('validation_name_required')) + '</div>'; return; }
+    if (!due) { errBox.innerHTML = '<div class="error-text">' + esc(t('validation_date_required')) + '</div>'; return; }
+    const hiveIdVal = document.getElementById('f-task-hive').value || null;
+    if (id) {
+      const task = state.tasks.find(function (x) { return x.id === id; });
+      Object.assign(task, { title: title, dueDate: due, hiveId: hiveIdVal });
+    } else {
+      state.tasks.push({ id: generateId(), title: title, dueDate: due, hiveId: hiveIdVal, completed: false });
+    }
+    saveState();
+    closeModal();
+    showToast(t('toast_task_saved'));
+  }
+
+  function toggleTask(id) {
+    const task = state.tasks.find(function (x) { return x.id === id; });
+    if (!task) return;
+    task.completed = !task.completed;
+    saveState();
+    render();
+    if (task.completed) showToast(t('toast_task_done'));
+  }
+
+  function deleteTask(id) {
+    state.tasks = state.tasks.filter(function (x) { return x.id !== id; });
+    saveState();
+    ui.modal = null;
+    render();
+    showToast(t('toast_task_deleted'));
+  }
+
+  function clearAllData() {
+    state.hives = [];
+    state.inspections = [];
+    state.tasks = [];
+    saveState();
+    ui.modal = null;
+    ui.view = 'dashboard';
+    render();
+    showToast(t('toast_cleared'));
+  }
+
+  function exportData() {
+    const payload = JSON.stringify({ hives: state.hives, inspections: state.inspections, tasks: state.tasks, exportedAt: new Date().toISOString() }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'beekeeper-notebook-backup-' + todayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast(t('toast_exported'));
+  }
+
+  function triggerImport() {
+    const input = document.getElementById('import-file-input');
+    if (input) input.click();
+  }
+
+  function handleImportFile(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      try {
+        const data = JSON.parse(ev.target.result);
+        state.hives = Array.isArray(data.hives) ? data.hives : [];
+        state.inspections = Array.isArray(data.inspections) ? data.inspections : [];
+        state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+        saveState();
+        ui.modal = null;
+        render();
+        showToast(t('toast_imported'));
+      } catch (err) {
+        showToast(t('toast_import_error'));
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ============================================================
+     EVENT DELEGATION
+  ============================================================ */
+  function handleClick(e) {
+    const toggleEl = e.target.closest('[data-toggle]');
+    if (toggleEl) {
+      const name = toggleEl.getAttribute('data-toggle');
+      document.querySelectorAll('.toggle-opt[data-toggle="' + name + '"]').forEach(function (el) { el.classList.remove('selected'); });
+      toggleEl.classList.add('selected');
+      return;
+    }
+
+    const target = e.target.closest('[data-action]');
+    if (!target) return;
+    const action = target.getAttribute('data-action');
+    const id = target.getAttribute('data-id');
+    const hiveId = target.getAttribute('data-hive-id');
+
+    if (action === 'overlay-click') { if (e.target === target) closeModal(); return; }
+
+    switch (action) {
+      case 'navigate':
+        ui.view = target.getAttribute('data-view');
+        if (ui.view !== 'hive-detail') ui.currentHiveId = null;
+        render();
+        break;
+      case 'view-hive':
+        ui.currentHiveId = id;
+        ui.view = 'hive-detail';
+        ui.expanded = new Set();
+        render();
+        break;
+      case 'toggle-lang':
+        state.settings.lang = state.settings.lang === 'ka' ? 'en' : 'ka';
+        saveState();
+        render();
+        break;
+      case 'toggle-theme':
+        state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light';
+        saveState();
+        render();
+        break;
+      case 'set-lang':
+        state.settings.lang = target.getAttribute('data-value');
+        saveState();
+        render();
+        break;
+      case 'set-theme':
+        state.settings.theme = target.getAttribute('data-value');
+        saveState();
+        render();
+        break;
+      case 'open-settings':
+        ui.modal = { type: 'settings' };
+        render();
+        break;
+      case 'open-hive-form':
+        openHiveForm(id);
+        break;
+      case 'save-hive':
+        saveHive(id || null);
+        break;
+      case 'confirm-delete-hive':
+        ui.modal = { type: 'confirm', message: t('confirm_delete_hive'), confirmAction: 'delete-hive-confirmed', id: id };
+        render();
+        break;
+      case 'delete-hive-confirmed':
+        deleteHive(id);
+        break;
+      case 'open-inspection-form':
+        openInspectionForm(hiveId, id || null);
+        break;
+      case 'save-inspection':
+        saveInspection(hiveId, id || null);
+        break;
+      case 'toggle-expand':
+        if (ui.expanded.has(id)) ui.expanded.delete(id); else ui.expanded.add(id);
+        render();
+        break;
+      case 'confirm-delete-inspection':
+        ui.modal = { type: 'confirm', message: t('confirm_delete_inspection'), confirmAction: 'delete-inspection-confirmed', id: id };
+        render();
+        break;
+      case 'delete-inspection-confirmed':
+        deleteInspection(id);
+        break;
+      case 'new-inspection-picker':
+        ui.modal = { type: 'hive-picker' };
+        render();
+        break;
+      case 'open-task-form':
+        openTaskForm(id || null);
+        break;
+      case 'save-task':
+        saveTask(id || null);
+        break;
+      case 'toggle-task':
+        toggleTask(id);
+        break;
+      case 'confirm-delete-task':
+        ui.modal = { type: 'confirm', message: t('confirm_delete_task'), confirmAction: 'delete-task-confirmed', id: id };
+        render();
+        break;
+      case 'delete-task-confirmed':
+        deleteTask(id);
+        break;
+      case 'confirm-clear-data':
+        ui.modal = { type: 'confirm', message: t('clear_data_warning'), confirmAction: 'clear-data-confirmed' };
+        render();
+        break;
+      case 'clear-data-confirmed':
+        clearAllData();
+        break;
+      case 'export-data':
+        exportData();
+        break;
+      case 'trigger-import':
+        triggerImport();
+        break;
+      case 'close-modal':
+        closeModal();
+        break;
+    }
+  }
+
+  /* ============================================================
+     INIT
+  ============================================================ */
+  async function init() {
+    document.getElementById('app').addEventListener('click', handleClick);
+    await loadState();
+    render();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
